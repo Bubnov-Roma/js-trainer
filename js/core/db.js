@@ -415,8 +415,23 @@ export function importPayload(obj) {
     incoming = buildFromLegacy(obj.slices, obj.learnedIds, obj.hardIds, legacyTimestamp);
   }
   if (!incoming) return { ok: false, error: 'Файл не похож на экспорт тренажёра.' };
+
+  // Обновляем метку времени импортируемых записей, чтобы они перебили более раннее удаление
+  const ts = nextTs();
+  if (incoming.slices && typeof incoming.slices === 'object') {
+    for (const s of Object.values(incoming.slices)) {
+      if (s && !s.deleted) s.updatedAt = ts;
+    }
+  }
+  if (incoming.questions && typeof incoming.questions === 'object') {
+    for (const q of Object.values(incoming.questions)) {
+      if (q && !q.deleted) q.updatedAt = ts;
+    }
+  }
+
   return { ok: true, ...mergeRemote(incoming, 'local') };
 }
+
 
 // Другая вкладка изменила базу — подтягиваем изменения, а не затираем их своими.
 window.addEventListener('storage', (e) => {

@@ -2,7 +2,7 @@
 // Данные лежат в приватном (secret) gist вашего аккаунта; токен нужен только с правом gist.
 
 const API = 'https://api.github.com';
-export const GIST_FILE = 'interview-trainer.json';
+export const GIST_FILE = 'js-interview-trainer.json';
 const GIST_DESCRIPTION = 'JS Interview Trainer — данные синхронизации (срезы, вопросы, прогресс)';
 
 export class SyncError extends Error {
