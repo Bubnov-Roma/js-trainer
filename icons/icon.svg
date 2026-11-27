@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#4f46e5"/>
+  <text x="256" y="300" font-family="Inter, Arial, sans-serif" font-size="210" font-weight="800" fill="#fff" text-anchor="middle">JS</text>
+  <g fill="#c7d2fe">
+    <rect x="148" y="368" width="22" height="44" rx="11"/>
+    <rect x="196" y="352" width="22" height="76" rx="11"/>
+    <rect x="244" y="340" width="22" height="100" rx="11"/>
+    <rect x="292" y="352" width="22" height="76" rx="11"/>
+    <rect x="340" y="368" width="22" height="44" rx="11"/>
+  </g>
+</svg>
