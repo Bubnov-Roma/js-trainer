@@ -1,4 +1,4 @@
-// Аудио-цикл: вопрос → пауза на ваш ответ → эталонный ответ → следующий вопрос.
+// Аудио-цикл: вопрос → пауза на ваш ответ → ответ → следующий вопрос.
 // Здесь же навигация вперёд/назад, потому что она перезапускает озвучку.
 
 import * as db from '../core/db.js';
@@ -23,13 +23,32 @@ const spokenAnswer = (item) => item.ttsAnswer || stripHtmlToPlainText(item.answe
 
 // ---------- состояние плеера в интерфейсе ----------
 
+function setText(id, value) {
+  const el = $(id);
+  if (el) el.textContent = value;
+}
+
 function setPlayerUI(statusText, dotClass, isPlayingState) {
-  $('playerStatusText').textContent = statusText;
-  $('statusDot').className = `w-2.5 h-2.5 rounded-full shrink-0 ${dotClass}`;
-  const playing = isPlayingState && !state.isPaused;
-  $('playIcon').classList.toggle('hidden', playing);
-  $('pauseIcon').classList.toggle('hidden', !playing);
-  $('playPauseLabel').textContent = playing ? 'Пауза' : (state.isPaused ? 'Продолжить' : 'Слушать вопрос');
+  setText('playerStatusText', statusText);
+
+  const dotEl = $('statusDot');
+  if (dotEl) dotEl.className = `w-2.5 h-2.5 rounded-full shrink-0 ${dotClass}`;
+
+  const playing = Boolean(isPlayingState && !state.isPaused);
+  const playIcon = $('playIcon');
+  const pauseIcon = $('pauseIcon');
+  if (playIcon) playIcon.classList.toggle('hidden', playing);
+  if (pauseIcon) pauseIcon.classList.toggle('hidden', !playing);
+
+  setText(
+    'playPauseLabel',
+    playing ? 'Пауза' : (state.isPaused ? 'Продолжить' : 'Слушать вопрос')
+  );
+
+  const playPauseBtn = $('playPauseBtn');
+  if (playPauseBtn) {
+    playPauseBtn.classList.toggle('is-active', Boolean(playing || state.isPaused));
+  }
 }
 
 function clearTimers() {

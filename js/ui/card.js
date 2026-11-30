@@ -68,7 +68,7 @@ function applyAnswerBlurState() {
   container.classList.toggle('blur-md', state.isAnswerBlurred);
   container.classList.toggle('select-none', state.isAnswerBlurred);
   container.classList.toggle('opacity-40', state.isAnswerBlurred);
-  $('toggleAnswerVisibilityBtn').textContent = state.isAnswerBlurred ? 'Показать ответ' : 'Скрыть ответ';
+  $('toggleAnswerVisibilityBtn').textContent = state.isAnswerBlurred ? '👁': '🙈' ;
 }
 
 export function applyAnswerFontSize() {

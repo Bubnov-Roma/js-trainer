@@ -12,22 +12,7 @@ function updateOnlineBadge() {
   $('offlineBadge').classList.toggle('hidden', navigator.onLine);
 }
 
-function showInstallButton() {
-  const btn = $('installBtn');
-  btn.classList.remove('hidden');
-  btn.classList.add('flex');
-}
 
-async function installApp() {
-  if (installPrompt) {
-    installPrompt.prompt();
-    await installPrompt.userChoice.catch(() => {});
-    installPrompt = null;
-    $('installBtn').classList.add('hidden');
-  } else if (isIos()) {
-    showAlert('На iPhone/iPad: нажмите «Поделиться» в Safari → «На экран «Домой»». Приложение появится как обычное и будет работать без интернета.', { sticky: true });
-  }
-}
 
 export function initPwa() {
   updateOnlineBadge();
@@ -37,10 +22,7 @@ export function initPwa() {
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     installPrompt = e;
-    if (!isStandalone()) showInstallButton();
   });
-  window.addEventListener('appinstalled', () => $('installBtn').classList.add('hidden'));
-  if (isIos() && !isStandalone()) showInstallButton();
 
   window.addEventListener('trainer:storage-error', () => {
     showAlert('Не удалось сохранить данные на устройстве (память браузера заполнена или запрещена). Сделайте экспорт в файл.', { sticky: true });
@@ -53,5 +35,3 @@ export function initPwa() {
     navigator.serviceWorker.register('./sw.js').catch((err) => console.warn('Service worker не зарегистрирован:', err));
   }
 }
-
-registerActions({ click: { installApp } });

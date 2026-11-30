@@ -28,305 +28,209 @@
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-indigo-500 selection:text-white overflow-x-hidden">
 
-  <!-- Мобильный оверлей для бокового списка вопросов -->
-  <div id="mobileSidebarOverlay" class="fixed inset-0 bg-slate-950/70 z-30 hidden lg:hidden" data-action="closeSidebar"></div>
+  <!-- Оверлей для бокового Sidecar со списком вопросов, срезами и темами -->
+  <div id="mobileSidebarOverlay" class="fixed inset-0 bg-slate-950/70 z-30 hidden" data-action="closeSidebar"></div>
 
-  <!-- Мобильный оверлей для Drawer настроек голоса и пауз -->
-  <div id="mobileSettingsOverlay" class="fixed inset-0 bg-slate-950/70 z-40 hidden md:hidden" data-action="closeSettings"></div>
+  <!-- Оверлей для Drawer настроек голоса и пауз -->
+  <div id="mobileSettingsOverlay" class="fixed inset-0 bg-slate-950/70 z-40 hidden" data-action="closeSettings"></div>
 
-  <div class="min-h-screen flex flex-col lg:flex-row max-w-[1600px] mx-auto">
-
-    <!-- Боковая панель со списком вопросов, срезами, темами и экспортом/импортом JSON -->
-    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-dvh w-80 sm:w-96 bg-slate-900 border-r border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shrink-0">
-      <div class="p-4 border-b border-slate-800 flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-xs shrink-0">JS</span>
-            <h1 id="sidebarTitle" class="font-bold text-sm sm:text-base tracking-tight truncate">Срез №2 · Аудио-студия</h1>
-          </div>
-          <p class="text-xs text-slate-400 mt-1" id="progressText">Выучено в срезе: 0 из 0 (0%)</p>
-        </div>
-        <button type="button" data-action="closeSidebar" class="lg:hidden p-2 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white" aria-label="Закрыть список">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-
-      <!-- Прогресс-бар по текущему срезу -->
-      <div class="px-4 pt-3 pb-2">
-        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-          <div id="progressBar" class="h-full bg-emerald-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
-        </div>
-      </div>
-
-      <!-- Переключатель среза, поиск, фильтр по теме и статусу -->
-      <div class="px-4 py-2.5 space-y-2.5 border-b border-slate-800">
-        <div class="flex flex-col gap-1">
-          <div class="flex items-center justify-between">
-            <label for="sidebarSliceSelect" class="text-[11px] font-medium text-slate-400">Активный срез</label>
-            <button type="button" data-action="openSliceManager" class="text-[11px] font-medium text-indigo-300 hover:text-indigo-200" title="Переименовать срез, темы, удалить срез">✎ Срез и темы</button>
-          </div>
-          <select id="sidebarSliceSelect" data-change="changeSlice" class="w-full text-xs font-medium rounded-xl bg-indigo-950/60 border border-indigo-700/70 px-3 py-2 text-indigo-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
-        </div>
-
-        <div class="relative">
-          <input id="searchInput" type="text" data-input="search" placeholder="Поиск по вопросам, ответам и ошибкам..." class="w-full text-xs rounded-xl bg-slate-800 border border-slate-700 pl-8 pr-7 py-2 text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
-          <button type="button" id="clearSearchBtn" data-action="clearSearch" class="hidden absolute right-2 top-2 text-slate-400 hover:text-slate-200 text-xs px-1" title="Очистить поиск">✕</button>
-        </div>
-
-        <div class="flex flex-col gap-1">
-          <label for="topicFilter" class="text-[11px] font-medium text-slate-400">Фильтр по теме среза</label>
-          <select id="topicFilter" data-change="changeTopic" class="w-full text-xs rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
-        </div>
-
-        <div class="flex gap-1.5">
-          <button type="button" id="filterAllBtn" data-action="setStatusFilter" data-arg="all" class="flex-1 py-1.5 px-2 text-xs font-medium rounded-lg bg-indigo-600 text-white transition">Все</button>
-          <button type="button" id="filterHardBtn" data-action="setStatusFilter" data-arg="hard" class="flex-1 py-1.5 px-2 text-xs font-medium rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition">★ Повторить</button>
-          <button type="button" id="filterUnlearnedBtn" data-action="setStatusFilter" data-arg="unlearned" class="flex-1 py-1.5 px-2 text-xs font-medium rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Выучено / Нет</button>
-        </div>
-      </div>
-
-      <!-- Список вопросов -->
-      <div id="questionList" class="relative flex-1 overflow-y-auto p-2.5 space-y-1.5"></div>
-
-      <!-- Экспорт / Импорт JSON и сброс -->
-      <div class="p-3 pb-safe border-t border-slate-800 bg-slate-900/95 space-y-2">
-        <button type="button" data-action="openSync" class="w-full py-2 px-2.5 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition flex items-center justify-center gap-2">
-          <span id="syncDotSidebar" class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span>
-          <span id="syncSidebarLabel" class="truncate">Синхронизация между устройствами</span>
-        </button>
+  <!-- Боковой Sidecar: срез, поиск, темы, статус, фильтры и список вопросов -->
+  <aside id="sidebar" class="fixed top-0 left-0 z-40 h-dvh w-80 sm:w-96 bg-slate-900 border-r border-slate-800 flex flex-col transform -translate-x-full transition-transform duration-200 ease-out">
+    <div class="p-4 border-b border-slate-800 flex items-center justify-between gap-2">
+      <div class="min-w-0">
         <div class="flex items-center gap-2">
-          <button type="button" data-action="exportJson" class="flex-1 py-2 px-2.5 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition text-center">
-            ↓ Экспорт JSON
-          </button>
-          <label title="Добавить данные из файла к текущим: ничего из имеющегося не удаляется" class="flex-1 py-2 px-2.5 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition text-center cursor-pointer">
-            ↑ Импорт JSON
-            <input type="file" id="importJsonInput" accept=".json,application/json" data-change="importJson" class="hidden" />
-          </label>
-          <button type="button" data-action="resetData" title="Вернуть встроенные срезы №1 и №2, убрать свои вопросы и прогресс" class="py-2 px-2.5 rounded-xl border border-rose-900/60 bg-rose-950/30 text-rose-300 hover:bg-rose-900/40 text-xs font-medium transition">
-            Сброс
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-xs shrink-0">JS</span>
+          <h1 id="sidebarTitle" class="font-bold text-sm sm:text-base tracking-tight truncate">Срез №2 · Аудио-студия</h1>
+        </div>
+        <p class="text-xs text-slate-400 mt-1" id="progressText">Выучено в срезе: 0 из 0 (0%)</p>
+      </div>
+      <button type="button" data-action="closeSidebar" class="p-2 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white" aria-label="Закрыть список">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Прогресс-бар по текущему срезу -->
+    <div class="px-4 pt-3 pb-2">
+      <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+        <div id="progressBar" class="h-full bg-emerald-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Переключатель среза, поиск, компактный мультивыбор тем и фильтр статуса -->
+    <div class="px-4 py-2.5 space-y-2.5 border-b border-slate-800">
+      <div class="flex flex-col gap-1">
+        <div class="flex items-center justify-between">
+          <label for="sidebarSliceSelect" class="text-[11px] font-medium text-slate-400">Активный срез</label>
+          <button type="button" data-action="openSliceManager" class="text-[11px] font-medium text-indigo-300 hover:text-indigo-200" title="Переименовать срез, темы, удалить срез">✎ Срез и темы</button>
+        </div>
+        <select id="sidebarSliceSelect" data-change="changeSlice" class="w-full text-xs font-medium rounded-xl bg-indigo-950/60 border border-indigo-700/70 px-3 py-2 text-indigo-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+      </div>
+
+      <div class="relative">
+        <input id="searchInput" type="text" data-input="search" placeholder="Поиск по вопросам, ответам и ошибкам..." class="w-full text-xs rounded-xl bg-slate-800 border border-slate-700 pl-8 pr-7 py-2 text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+        <button type="button" id="clearSearchBtn" data-action="clearSearch" class="hidden absolute right-2 top-2 text-slate-400 hover:text-slate-200 text-xs px-1" title="Очистить поиск">✕</button>
+      </div>
+
+      <!-- Единая компактная лента мультивыбора тем в сайдбаре -->
+      <div class="space-y-1">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-medium text-slate-400">Темы (мультивыбор)</span>
+          <button type="button" data-action="toggleAllTopics" class="text-[11px] font-medium text-indigo-300 hover:text-indigo-200">Все / Сброс</button>
+        </div>
+        <div id="sidebarTopicStrip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
+      </div>
+
+      <div class="flex gap-1.5">
+        <button type="button" id="filterAllBtn" data-action="setStatusFilter" data-arg="all" class="flex-1 py-1.5 px-2 text-xs font-medium rounded-lg bg-indigo-600 text-white transition">Все</button>
+        <button type="button" id="filterHardBtn" data-action="setStatusFilter" data-arg="hard" class="flex-1 py-1.5 px-2 text-xs font-medium rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition">★ Повторить</button>
+        <button type="button" id="filterUnlearnedBtn" data-action="setStatusFilter" data-arg="unlearned" class="flex-1 py-1.5 px-2 text-xs font-medium rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Выучено / Нет</button>
+      </div>
+
+      <!-- Статус озвучки и быстрые настройки голоса внутри Sidecar -->
+      <div class="pt-2 border-t border-slate-800/80 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>
+            <span id="playerStatusText" class="text-xs font-medium text-slate-200 truncate">Готов к тренировке</span>
+          </div>
+          <button type="button" data-action="openSettings" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-indigo-300 shrink-0">
+            ⚙️ Голос
           </button>
         </div>
+        <span id="ttsEngineBadge" class="hidden text-[11px] px-2 py-0.5 rounded-md bg-slate-800 text-slate-400">Web Speech API</span>
       </div>
-    </aside>
+    </div>
 
-    <!-- Основная область -->
-    <main class="flex-1 flex flex-col min-w-0">
+    <!-- Список вопросов -->
+    <div id="questionList" class="relative flex-1 overflow-y-auto p-2.5 space-y-1.5"></div>
 
-      <!-- Верхняя панель: переключатель срезов, быстрый фильтр тем, кнопка добавления среза/вопроса -->
-      <header class="sticky top-0 z-20 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-6 py-2.5 sm:py-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <button type="button" data-action="openSidebar" class="lg:hidden p-2 rounded-xl bg-slate-800 text-slate-200 hover:bg-slate-700 shrink-0" aria-label="Открыть список вопросов">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+    <!-- Экспорт / Импорт JSON и сброс -->
+    <div class="p-3 pb-safe border-t border-slate-800 bg-slate-900/95 space-y-2">
+      <button type="button" data-action="openSync" class="w-full py-2 px-2.5 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition flex items-center justify-center gap-2">
+        <span id="syncDotSidebar" class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span>
+        <span id="syncSidebarLabel" class="truncate">Синхронизация между устройствами</span>
+      </button>
+      <div class="flex items-center gap-2">
+        <button type="button" data-action="exportJson" class="flex-1 py-2 px-2.5 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition text-center">
+          ↓ Экспорт JSON
+        </button>
+        <label title="Добавить данные из файла к текущим: ничего из имеющегося не удаляется" class="flex-1 py-2 px-2.5 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition text-center cursor-pointer">
+          ↑ Импорт JSON
+          <input type="file" id="importJsonInput" accept=".json,application/json" data-change="importJson" class="hidden" />
+        </label>
+        <button type="button" data-action="resetData" title="Вернуть встроенные срезы №1 и №2, убрать свои вопросы и прогресс" class="py-2 px-2.5 rounded-xl border border-rose-900/60 bg-rose-950/30 text-rose-300 hover:bg-rose-900/40 text-xs font-medium transition">
+          Сброс
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Основная область -->
+  <div class="app-shell">
+    <main class="app-main">
+
+      <!-- Шапка: слева бургер + срез, по центру на десктопе — скроллящаяся лента тем, справа — быстрые кнопки -->
+      <header class="sticky top-0 z-20 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-2.5 sm:px-4 py-2">
+        <div class="flex items-center justify-between gap-2 min-w-0">
+          <!-- Левая часть: бургер бокового меню + компактная кнопка выпадающего списка срезов -->
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-action="openSidebar" class="p-2 rounded-xl bg-slate-800 text-slate-200 hover:bg-slate-700 shrink-0" aria-label="Открыть боковое меню">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
             </button>
 
-            <select id="headerSliceSelect" data-change="changeSlice" aria-label="Выбор среза" class="text-xs sm:text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-400 cursor-pointer shrink-0"></select>
-
-            <div class="flex items-center gap-2 min-w-0">
-              <span id="headerCounter" class="text-xs sm:text-sm font-semibold text-indigo-400 whitespace-nowrap">Вопрос 1 / 35</span>
-              <span class="hidden md:inline text-slate-700">|</span>
-              <span id="headerTopic" class="hidden md:inline text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 truncate">Тема</span>
-              <span id="offlineBadge" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 whitespace-nowrap" title="Нет сети: приложение работает из памяти устройства">офлайн</span>
+            <div class="relative">
+              <button type="button" id="sliceDropdownBtn" data-action="toggleSliceDropdown" title="Выбрать срез" aria-haspopup="listbox" aria-expanded="false" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1 transition">
+                <span id="headerSliceLabel" class="truncate max-w-[96px] sm:max-w-[130px]">Срез №2</span>
+                <svg width="14" height="14" class="w-3.5 h-3.5 opacity-80 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              <div id="sliceDropdownMenu" role="listbox" class="header-dropdown-panel left-0 mt-1.5 p-1.5 hidden"></div>
             </div>
+
+            <span id="headerCounter" class="hidden xl:inline-block font-mono text-xs text-slate-400 px-1 whitespace-nowrap">1 / 35</span>
+            <span id="offlineBadge" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 whitespace-nowrap" title="Нет сети: приложение работает из памяти устройства">офлайн</span>
           </div>
 
-          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <button type="button" data-action="openAddQuestion" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1.5 text-xs font-semibold">
-              <span>+</span>
-              <span>Срез / Вопрос</span>
+          <!-- Центр на десктопе: одна полоса со скроллом тем (мультивыбор-тоглы) -->
+          <div id="desktopTopicStripWrap" class="hidden md:flex items-center gap-1.5 flex-1 min-w-0 mx-2">
+            <button type="button" id="desktopAllTopicsBtn" data-action="toggleAllTopics" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600/20 text-indigo-300 border border-indigo-500/40 hover:bg-indigo-600/30 shrink-0 transition" title="Переключить все темы / сбросить">
+              Все темы
+            </button>
+            <div id="desktopTopicStrip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 min-w-0"></div>
+          </div>
+
+          <!-- Справа в один ряд: +, Облако, Смешать, Тема -->
+          <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            <button type="button" data-action="openAddQuestion" title="Добавить вопрос или срез" aria-label="Добавить" class="p-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M12 5v14M5 12h14"/></svg>
             </button>
 
-            <button type="button" id="installBtn" data-action="installApp" class="hidden px-2.5 py-2 rounded-xl border border-indigo-500/40 bg-indigo-950/50 text-indigo-200 hover:bg-indigo-900/60 text-xs font-semibold transition items-center gap-1" title="Установить как приложение">
-              <span>⬇</span><span class="hidden sm:inline">Установить</span>
-            </button>
-
-            <button type="button" data-action="openSync" title="Синхронизация между устройствами" aria-label="Синхронизация" class="relative p-2 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 transition">
+            <button type="button" data-action="openSync" title="Синхронизация (Облако)" aria-label="Синхронизация" class="relative p-2 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 transition">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
               <span id="syncDot" class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-slate-500 border-2 border-slate-900"></span>
             </button>
 
-            <button type="button" id="shuffleBtn" data-action="toggleShuffle" title="Перемешать порядок вопросов" class="p-2 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 transition flex items-center gap-1.5 text-xs font-medium">
+            <button type="button" id="shuffleBtn" data-action="toggleShuffle" title="Перемешать порядок вопросов" aria-label="Перемешать" class="p-2 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 transition flex items-center justify-center">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
-              <span class="hidden xl:inline">Вперемешку</span>
             </button>
 
-            <button type="button" data-action="toggleTheme" title="Сменить тему" class="p-2 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 transition">
+            <button type="button" id="themeToggleBtn" data-action="toggleTheme" title="Сменить тему" aria-label="Сменить тему" class="p-2 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 transition">
               <svg id="sunIcon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
               <svg id="moonIcon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
             </button>
           </div>
         </div>
 
-        <!-- Быстрый выбор темы (dropdown + pills) -->
-        <div class="mt-2.5 pt-2 border-t border-slate-800/80 space-y-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <label for="quickTopicSelect" class="text-[11px] font-medium text-slate-400 shrink-0">Тема:</label>
-            <select id="quickTopicSelect" data-change="changeTopic" class="text-xs rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 max-w-xs"></select>
-            <div id="topicPillsContainer" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
-          </div>
+        <!-- На мобильном ниже шапки: прокручиваемый список тем с тогл-активацией и кнопкой «Все темы» -->
+        <div id="mobileTopicStripWrap" class="flex md:hidden items-center gap-1.5 mt-2 pt-2 border-t border-slate-800/70">
+          <button type="button" id="mobileAllTopicsBtn" data-action="toggleAllTopics" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600/20 text-indigo-300 border border-indigo-500/40 shrink-0 transition">
+            Все темы
+          </button>
+          <div id="mobileTopicStrip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 min-w-0"></div>
         </div>
       </header>
 
-      <!-- Контентная область: 0 горизонтальных отступов внешнего контейнера на мобильных (<=640px) -->
-      <div class="flex-1 px-0 sm:px-5 lg:px-8 py-2.5 sm:py-6 max-w-4xl w-full mx-auto space-y-2.5 sm:space-y-6">
+      <!-- Контент на всю высоту дисплея с прижатым вниз футером -->
+      <div class="app-content-wrap">
 
         <!-- Уведомление / fallback статус -->
-        <div id="alertBox" class="hidden p-3.5 sm:p-4 rounded-none sm:rounded-2xl bg-amber-500/10 border-y sm:border border-amber-500/30 text-amber-200 text-xs sm:text-sm flex items-start justify-between gap-3">
+        <div id="alertBox" class="hidden p-3 bg-amber-500/10 border-b border-amber-500/30 text-amber-200 text-xs sm:text-sm items-start justify-between gap-3 px-11 sm:px-14">
           <div id="alertText" class="leading-relaxed"></div>
           <button type="button" data-action="hideAlert" class="text-amber-400 hover:text-amber-200 font-bold shrink-0">✕</button>
         </div>
 
-        <!-- Панель управления аудиоплеером -->
-        <section class="bg-slate-900 border-y sm:border border-slate-800 rounded-none sm:rounded-2xl p-3.5 sm:p-5 space-y-3">
+        <!-- Таймер паузы на ваш ответ (активен только во время паузы/автоперехода) -->
+        <div id="pauseTimerBox" class="hidden items-center justify-between gap-2 px-11 sm:px-14 py-2 bg-indigo-500/15 border-b border-indigo-500/25 text-indigo-300 text-xs font-semibold">
+          <span id="pauseTimerLabel">Пауза на ваш ответ: 5с</span>
+          <button type="button" data-action="skipPauseToAnswer" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white hover:bg-indigo-500 transition">Ответить сейчас →</button>
+        </div>
 
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-              <button type="button" data-action="prevQuestion" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition shrink-0" title="Предыдущий вопрос (←)">
-                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-              </button>
-
-              <button type="button" id="playPauseBtn" data-action="togglePlayPause" class="flex-1 sm:flex-initial justify-center px-4 sm:px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-semibold text-xs sm:text-sm flex items-center gap-2 shadow-sm transition">
-                <svg id="playIcon" class="w-4 h-4 sm:w-5 sm:h-5 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                <svg id="pauseIcon" class="w-4 h-4 sm:w-5 sm:h-5 hidden shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-                <span id="playPauseLabel" class="truncate">Слушать вопрос</span>
-              </button>
-
-              <button type="button" data-action="stopAudio" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition shrink-0" title="Остановить">
-                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>
-              </button>
-
-              <button type="button" data-action="nextQuestion" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition shrink-0" title="Следующий вопрос (→)">
-                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-              </button>
-
-              <!-- Кнопка открытия Drawer настроек на мобильных (<=768px) -->
-              <button type="button" data-action="openSettings" class="md:hidden px-3 py-2.5 rounded-xl border border-indigo-500/40 bg-indigo-950/50 hover:bg-indigo-900/60 text-xs font-semibold text-indigo-200 flex items-center gap-1.5 shrink-0" aria-label="Голос и паузы">
-                <span>⚙️</span>
-                <span>Голос и паузы</span>
-              </button>
-            </div>
-
-            <div class="grid grid-cols-2 sm:flex items-center gap-2">
-              <button type="button" data-action="repeatQuestion" class="px-3 py-2 rounded-xl border border-slate-700 hover:bg-slate-800 text-xs font-medium text-slate-200 transition text-center" title="Повторить вопрос (R)">
-                ↻ Повтор вопроса
-              </button>
-              <button type="button" data-action="playAnswerOnly" class="px-3 py-2 rounded-xl border border-indigo-800/70 bg-indigo-950/50 hover:bg-indigo-900/60 text-xs font-medium text-indigo-300 transition text-center" title="Сразу озвучить ответ (Enter)">
-                🔊 Сразу ответ
-              </button>
-            </div>
-          </div>
-
-          <!-- Статус плеера -->
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>
-              <span id="playerStatusText" class="text-xs font-medium text-slate-200 truncate">Готов к тренировке</span>
-            </div>
-            <span id="ttsEngineBadge" class="hidden md:inline-flex text-[11px] px-2 py-0.5 rounded-md bg-slate-800 text-slate-400">Web Speech API</span>
-          </div>
-
-          <!-- Таймер паузы на ваш ответ -->
-          <div id="pauseTimerBox" class="hidden items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-indigo-500/15 text-indigo-300 text-xs font-semibold">
-            <span id="pauseTimerLabel">Пауза на ваш ответ: 5с</span>
-            <button type="button" data-action="skipPauseToAnswer" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white hover:bg-indigo-500 transition">Ответить сейчас →</button>
-          </div>
-
-          <div id="pauseProgressWrap" class="hidden w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-            <div id="pauseProgressBar" class="h-full bg-indigo-500 transition-all duration-100 rounded-full" style="width: 100%"></div>
-          </div>
-
-          <!-- Контейнер настроек: в карточке на >=768px, в выдвижном Drawer снизу на <=768px -->
-          <div id="settingsDrawer" class="fixed md:static bottom-0 left-0 right-0 z-50 md:z-auto translate-y-full md:translate-y-0 transition-transform duration-200 ease-out bg-slate-900 md:bg-transparent rounded-t-2xl md:rounded-none border-t border-slate-800 p-4 md:p-0 md:pt-3 shadow-2xl md:shadow-none">
-            <div class="flex items-center justify-between mb-3 md:hidden">
-              <span class="text-sm font-bold text-white">⚙️ Голос и паузы</span>
-              <button type="button" data-action="closeSettings" class="px-3 py-1 rounded-lg bg-indigo-600 text-white text-xs font-semibold">Готово</button>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <!-- Выбор голоса -->
-              <div class="flex flex-col gap-1">
-                <label for="voiceSelect" class="text-[11px] font-medium text-slate-400">Голос диктора</label>
-                <select id="voiceSelect" data-change="voiceChange" class="text-xs rounded-xl bg-slate-800 border border-slate-700 px-2.5 py-2 text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 truncate">
-                  <option value="">Загрузка голосов...</option>
-                </select>
-              </div>
-
-              <!-- Скорость речи -->
-              <div class="flex flex-col gap-1">
-                <div class="flex justify-between text-[11px] font-medium text-slate-400">
-                  <label for="rateRange">Скорость речи</label>
-                  <span id="rateValue" class="text-indigo-400 font-semibold">1.05x</span>
-                </div>
-                <input id="rateRange" type="range" min="0.7" max="1.7" step="0.05" value="1.05" data-input="rateInput" data-change="saveSettings" class="accent-indigo-600 cursor-pointer h-2 bg-slate-700 rounded-lg mt-1.5" />
-              </div>
-
-              <!-- Пауза после вопроса (на ваш ответ) -->
-              <div class="flex flex-col gap-1">
-                <label for="thinkPauseSelect" class="text-[11px] font-medium text-slate-400">Пауза на ваш ответ</label>
-                <select id="thinkPauseSelect" data-change="saveSettings" class="text-xs rounded-xl bg-slate-800 border border-slate-700 px-2.5 py-2 text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                  <option value="0">Без паузы (0 сек)</option>
-                  <option value="3">3 секунды</option>
-                  <option value="5" selected>5 секунд</option>
-                  <option value="10">10 секунд</option>
-                  <option value="15">15 секунд</option>
-                  <option value="20">20 секунд</option>
-                  <option value="manual">Вручную (по кнопке)</option>
-                </select>
-              </div>
-
-              <!-- Автопереход после ответа -->
-              <div class="flex flex-col gap-1">
-                <label for="autoNextSelect" class="text-[11px] font-medium text-slate-400">После озвучки ответа</label>
-                <select id="autoNextSelect" data-change="saveSettings" class="text-xs rounded-xl bg-slate-800 border border-slate-700 px-2.5 py-2 text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                  <option value="3" selected>Следующий через 3 сек</option>
-                  <option value="5">Следующий через 5 сек</option>
-                  <option value="1">Следующий через 1 сек</option>
-                  <option value="stop">Останавливаться (1 вопрос)</option>
-                </select>
-              </div>
-            </div>
-
-            <!-- Опциональный переключатель / статус локального движка Piper TTS -->
-            <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <label class="inline-flex items-center gap-2 text-slate-300 cursor-pointer">
-                <input type="checkbox" id="piperModeToggle" data-change="piperToggle" class="accent-indigo-600 rounded" />
-                <span>Локальный режим Piper TTS (ONNX / WebAssembly)</span>
-              </label>
-              <span id="piperStatusText" class="text-[11px] text-slate-400">Активен системный Web Speech API (офлайн/браузер)</span>
-            </div>
-          </div>
-        </section>
+        <div id="pauseProgressWrap" class="hidden w-full h-1.5 bg-slate-800 overflow-hidden">
+          <div id="pauseProgressBar" class="h-full bg-indigo-500 transition-all duration-100" style="width: 100%"></div>
+        </div>
 
         <!-- Срез без вопросов -->
-        <div id="emptyState" class="hidden bg-slate-900 border-y sm:border border-slate-800 rounded-none sm:rounded-2xl p-8 text-center space-y-3">
-          <p class="text-sm text-slate-300">В этом срезе пока нет вопросов.</p>
+        <div id="emptyState" class="hidden flex-1 bg-slate-900 p-8 px-11 sm:px-14 text-center space-y-3">
+          <p class="text-sm text-slate-300">В выбранных темах этого среза пока нет вопросов.</p>
           <button type="button" data-action="openAddQuestion" class="btn-success">+ Добавить первый вопрос</button>
         </div>
 
-        <!-- Карточка текущего вопроса и ответа -->
-        <article id="questionCard" class="bg-slate-900 border-y sm:border border-slate-800 rounded-none sm:rounded-2xl p-4 sm:p-7 space-y-5 sm:space-y-6">
-          <div class="flex flex-wrap items-center justify-between gap-2.5 pl-6 sm:pl-0">
+        <!-- Карточка текущего вопроса и ответа: растягивается на всю доступную высоту -->
+        <article id="questionCard" class="bg-slate-900 w-full px-11 sm:px-14 py-4 sm:py-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
               <span id="cardNumberBadge" class="px-2.5 py-1 rounded-lg bg-indigo-600/20 text-indigo-300 font-bold text-xs shrink-0">#1</span>
               <span id="cardCategoryBadge" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-medium text-xs truncate">Тема</span>
+              <span id="headerTopic" class="hidden">Тема</span>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" data-action="editQuestion" title="Редактировать вопрос и ответ (E)" aria-label="Редактировать вопрос" class="p-1.5 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536M9 13l-1 4 4-1 8.5-8.5a2.5 2.5 0 00-3.536-3.536L9 13z"/></svg></button>
-              <button type="button" data-action="addAfterCurrent" title="Добавить новый вопрос после этого (N)" aria-label="Добавить вопрос после этого" class="p-1.5 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14M5 12h14"/></svg></button>
-              <button type="button" id="markHardBtn" data-action="toggleHardCurrent" class="px-3 py-1.5 rounded-xl border border-slate-700 text-xs font-medium text-slate-300 flex items-center gap-1.5 hover:bg-slate-800 transition">
-                <span id="markHardIcon">☆</span>
-                <span>Повторить</span>
-              </button>
-              <button type="button" id="markLearnedBtn" data-action="toggleLearnedCurrent" class="px-3 py-1.5 rounded-xl border border-slate-700 text-xs font-medium text-slate-300 flex items-center gap-1.5 hover:bg-slate-800 transition">
-                <span id="markLearnedIcon">○</span>
-                <span>Выучено</span>
-              </button>
+            <div class="flex items-center gap-2 text-[11px] text-slate-400">
+              <span id="fontSizeIndicator" class="font-mono font-semibold text-indigo-300">15px</span>
+              <button type="button" data-action="openSettings" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium">⚙️ Голос</button>
             </div>
           </div>
 
-          <div class="space-y-2 px-3 sm:px-0">
+          <div class="space-y-2">
             <div class="flex items-center justify-between gap-2">
               <div class="text-xs uppercase tracking-wider font-semibold text-slate-500">Вопрос</div>
               <button type="button" data-action="editQuestionText" class="text-[11px] font-medium text-indigo-300 hover:text-indigo-200">✎ Изменить вопрос</button>
@@ -334,31 +238,18 @@
             <h2 id="questionText" class="text-lg sm:text-xl font-bold leading-snug text-white"></h2>
           </div>
 
-          <div class="pt-3 border-t border-slate-800 px-3 sm:px-0">
+          <div class="pt-3 border-t border-slate-800 flex-1 flex flex-col">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <span class="text-xs uppercase tracking-wider font-semibold text-emerald-400">Эталонный ответ (с учётом фидбэка)</span>
-
-              <div class="flex flex-wrap items-center gap-2">
-                <button type="button" data-action="editAnswer" class="text-xs font-medium px-2.5 py-1.5 rounded-xl bg-slate-800 text-indigo-300 hover:text-indigo-200 hover:bg-slate-700 transition">✎ Править ответ</button>
-                <!-- Регулятор размера шрифта ответа: A-, кликабельный бейдж размера, A+ -->
-                <div class="inline-flex items-center rounded-xl bg-slate-800 border border-slate-700 p-0.5" title="Размер шрифта ответа">
-                  <button type="button" data-action="fontSize" data-arg="-1" class="px-2 py-1 text-xs font-bold text-slate-300 hover:bg-slate-700 rounded-lg transition" aria-label="Уменьшить шрифт ответа">A−</button>
-                  <button type="button" data-action="toggleLargeFont" id="fontSizeIndicator" class="px-2 py-1 text-[11px] font-mono font-semibold text-indigo-300 hover:bg-slate-700 rounded-lg transition" title="Нажмите для переключения между обычным и крупным размером (20px, как у вопроса)">15px</button>
-                  <button type="button" data-action="fontSize" data-arg="1" class="px-2 py-1 text-xs font-bold text-slate-300 hover:bg-slate-700 rounded-lg transition" aria-label="Увеличить шрифт ответа">A+</button>
-                </div>
-
-                <button type="button" id="toggleAnswerVisibilityBtn" data-action="toggleBlurAnswer" class="text-xs font-medium px-2.5 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-indigo-300 transition">
-                  Скрыть ответ
-                </button>
-              </div>
+              <span class="text-xs uppercase tracking-wider font-semibold text-emerald-400">Ответ</span>
+              <button type="button" data-action="editAnswer" class="text-xs font-medium px-2.5 py-1.5 rounded-xl bg-slate-800 text-indigo-300 hover:text-indigo-200 hover:bg-slate-700 transition">✎ Править ответ</button>
             </div>
 
-            <div id="answerContainer" class="space-y-4 transition-all duration-200">
+            <div id="answerContainer" class="space-y-4 transition-all duration-200 flex-1">
               <div id="answerBody" style="font-size: 15px; line-height: 1.62;" class="answer-html text-slate-200"></div>
 
               <!-- Частые ошибки и фидбэк ИИ-рекрутера -->
               <div id="feedbackBox" class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs sm:text-sm text-amber-200 space-y-1">
-                <div class="font-semibold text-amber-300">Частые ошибки и фидбэк ИИ-рекрутера:</div>
+                <div class="font-semibold text-amber-300">Частые ошибки</div>
                 <p id="feedbackText" class="leading-relaxed"></p>
               </div>
 
@@ -374,30 +265,130 @@
           </div>
         </article>
 
-        <!-- Подсказка по горячим клавишам -->
-        <footer class="text-center text-xs text-slate-500 px-4 pb-8">
-          Горячие клавиши: <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">Space</kbd> Старт/Пауза ·
-          <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">←</kbd>/<kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">→</kbd> Навигация ·
-          <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">R</kbd> Повтор вопроса ·
-          <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">Enter</kbd> Озвучить ответ ·
-          <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">E</kbd> Правка ·
-          <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">N</kbd> Новый вопрос
+        <footer class="app-footer text-center text-xs text-slate-500 border-t border-slate-800/60 bg-slate-900">
+          <div class="max-w-3xl mx-auto">
+            Горячие клавиши: <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">Space</kbd> Старт/Пауза ·
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">←</kbd>/<kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">→</kbd> Навигация ·
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">R</kbd> Повтор вопроса ·
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">Enter</kbd> Озвучить ответ ·
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">E</kbd> Правка ·
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">N</kbd> Новый вопрос
+          </div>
         </footer>
       </div>
     </main>
   </div>
 
-  <!-- Плавающие кнопки навигации по левому и правому краям окна -->
-  <button type="button" data-action="prevQuestion" title="Предыдущий вопрос (←)" aria-label="Предыдущий вопрос"
-    class="fixed left-0.5 sm:left-3 top-1/2 -translate-y-1/2 z-20 w-7 h-12 sm:w-11 sm:h-16 rounded-r-xl sm:rounded-2xl bg-slate-900/90 hover:bg-indigo-600 text-slate-200 hover:text-white border border-slate-700/80 backdrop-blur-md shadow-lg flex items-center justify-center transition-all duration-150 opacity-85 hover:opacity-100 active:scale-95">
-    <svg class="w-4 h-4 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7"/></svg>
-  </button>
+  <!-- Левая боковая панель (6 кнопок: 3 сверху, Назад ‹ по центру Y, 2 снизу) -->
+  <nav id="leftSideRail" aria-label="Действия с вопросом и навигация назад" class="side-rail left">
+    <button type="button" data-action="editQuestion" title="Редактировать вопрос и ответ (E)" aria-label="Редактировать" class="side-ghost-btn">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536M9 13l-1 4 4-1 8.5-8.5a2.5 2.5 0 00-3.536-3.536L9 13z"/></svg>
+    </button>
 
-  <button type="button" data-action="nextQuestion" title="Следующий вопрос (→)" aria-label="Следующий вопрос"
-    class="fixed right-0.5 sm:right-3 top-1/2 -translate-y-1/2 z-20 w-7 h-12 sm:w-11 sm:h-16 rounded-l-xl sm:rounded-2xl bg-slate-900/90 hover:bg-indigo-600 text-slate-200 hover:text-white border border-slate-700/80 backdrop-blur-md shadow-lg flex items-center justify-center transition-all duration-150 opacity-85 hover:opacity-100 active:scale-95">
-    <svg class="w-4 h-4 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"/></svg>
-  </button>
+    <button type="button" data-action="addAfterCurrent" title="Добавить вопрос после текущего (N)" aria-label="Добавить вопрос" class="side-ghost-btn">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 5v14M5 12h14"/></svg>
+    </button>
 
+    <button type="button" id="markHardBtn" data-action="toggleHardCurrent" title="Отметить: Повторить" aria-label="Повторить" class="side-ghost-btn">
+      <span id="markHardIcon" class="text-sm leading-none">☆</span>
+    </button>
+
+    <button type="button" data-action="prevQuestion" title="Предыдущий вопрос (←)" aria-label="Предыдущий вопрос" class="side-nav-btn">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M15 19l-7-7 7-7"/></svg>
+    </button>
+
+    <button type="button" id="markLearnedBtn" data-action="toggleLearnedCurrent" title="Отметить: Выучено" aria-label="Выучено" class="side-ghost-btn">
+      <span id="markLearnedIcon" class="text-sm leading-none">○</span>
+    </button>
+
+    <button type="button" data-action="fontSize" data-arg="-1" title="Уменьшить шрифт ответа" aria-label="Уменьшить шрифт" class="side-ghost-btn text-[11px] font-bold">
+      A−
+    </button>
+  </nav>
+
+  <!-- Правая боковая панель (6 кнопок: 3 сверху — озвучка, Вперёд › по центру Y, 2 снизу) -->
+  <nav id="rightSideRail" aria-label="Озвучка, навигация вперёд и вид ответа" class="side-rail right">
+    <button type="button" id="playPauseBtn" data-action="togglePlayPause" title="Воспроизвести / Пауза (Space)" aria-label="Слушать или пауза" class="side-ghost-btn">
+      <svg id="playIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      <svg id="pauseIcon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+    </button>
+
+    <button type="button" data-action="stopAudio" title="Остановить озвучку" aria-label="Остановить" class="side-ghost-btn">
+      <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>
+    </button>
+
+    <button type="button" data-action="repeatQuestion" title="Повторить вопрос (R)" aria-label="Повтор вопроса" class="side-ghost-btn text-sm font-bold leading-none">
+      ↻
+    </button>
+
+    <button type="button" data-action="nextQuestion" title="Следующий вопрос (→)" aria-label="Следующий вопрос" class="side-nav-btn">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M9 5l7 7-7 7"/></svg>
+    </button>
+
+    <button type="button" data-action="fontSize" data-arg="1" title="Увеличить шрифт ответа" aria-label="Увеличить шрифт" class="side-ghost-btn text-[11px] font-bold">
+      A+
+    </button>
+
+    <button type="button" id="toggleAnswerVisibilityBtn" data-action="toggleBlurAnswer" title="Скрыть / показать ответ" aria-label="Скрыть или показать ответ" class="side-ghost-btn">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+    </button>
+  </nav>
+
+  <!-- ==================== Drawer настроек голоса и пауз ==================== -->
+  <div id="settingsDrawer" class="fixed bottom-0 left-0 right-0 z-50 translate-y-full transition-transform duration-200 ease-out bg-slate-900 rounded-t-2xl border-t border-slate-800 p-4 shadow-2xl">
+    <div class="flex items-center justify-between mb-3">
+      <span class="text-sm font-bold text-white">⚙️ Голос и паузы</span>
+      <button type="button" data-action="closeSettings" class="px-3 py-1 rounded-lg bg-indigo-600 text-white text-xs font-semibold">Готово</button>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="flex flex-col gap-1">
+        <label for="voiceSelect" class="text-[11px] font-medium text-slate-400">Голос диктора</label>
+        <select id="voiceSelect" data-change="voiceChange" class="text-xs rounded-xl bg-slate-800 border border-slate-700 px-2.5 py-2 text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 truncate">
+          <option value="">Загрузка голосов...</option>
+        </select>
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <div class="flex justify-between text-[11px] font-medium text-slate-400">
+          <label for="rateRange">Скорость речи</label>
+          <span id="rateValue" class="text-indigo-400 font-semibold">1.05x</span>
+        </div>
+        <input id="rateRange" type="range" min="0.7" max="1.7" step="0.05" value="1.05" data-input="rateInput" data-change="saveSettings" class="accent-indigo-600 cursor-pointer h-2 bg-slate-700 rounded-lg mt-1.5" />
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="thinkPauseSelect" class="text-[11px] font-medium text-slate-400">Пауза на ваш ответ</label>
+        <select id="thinkPauseSelect" data-change="saveSettings" class="text-xs rounded-xl bg-slate-800 border border-slate-700 px-2.5 py-2 text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="0">Без паузы (0 сек)</option>
+          <option value="3">3 секунды</option>
+          <option value="5" selected>5 секунд</option>
+          <option value="10">10 секунд</option>
+          <option value="15">15 секунд</option>
+          <option value="20">20 секунд</option>
+          <option value="manual">Вручную (по кнопке)</option>
+        </select>
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="autoNextSelect" class="text-[11px] font-medium text-slate-400">После озвучки ответа</label>
+        <select id="autoNextSelect" data-change="saveSettings" class="text-xs rounded-xl bg-slate-800 border border-slate-700 px-2.5 py-2 text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="3" selected>Следующий через 3 сек</option>
+          <option value="5">Следующий через 5 сек</option>
+          <option value="1">Следующий через 1 сек</option>
+          <option value="stop">Останавливаться (1 вопрос)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <label class="inline-flex items-center gap-2 text-slate-300 cursor-pointer">
+        <input type="checkbox" id="piperModeToggle" data-change="piperToggle" class="accent-indigo-600 rounded" />
+        <span>Локальный режим Piper TTS (ONNX / WebAssembly)</span>
+      </label>
+      <span id="piperStatusText" class="text-[11px] text-slate-400">Активен системный Web Speech API (офлайн/браузер)</span>
+    </div>
+  </div>
 
   <!-- ==================== Редактор: вопрос / новый срез / срез и темы ==================== -->
   <div id="editorModal" data-modal class="fixed inset-0 z-50 bg-slate-950/75 hidden items-end sm:items-center justify-center sm:p-6">
@@ -411,7 +402,6 @@
         <button type="button" data-action="closeEditor" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-200 shrink-0" aria-label="Закрыть">✕</button>
       </div>
 
-      <!-- Вкладка: добавить / изменить вопрос -->
       <form id="questionForm" data-submit="saveQuestion" class="flex flex-col min-h-0 flex-1" autocomplete="off">
         <div class="overflow-y-auto p-4 sm:p-6 space-y-4 flex-1">
           <h2 id="editorTitle" class="text-sm font-bold text-white">Новый вопрос</h2>
@@ -449,7 +439,7 @@
 
           <div class="flex flex-col gap-1">
             <div class="flex items-center justify-between gap-2">
-              <span id="qfAnswerLabel" class="field-label">Эталонный ответ</span>
+              <span id="qfAnswerLabel" class="field-label">Ответ</span>
               <span class="field-hint hidden sm:inline">Вставка из чата: **жирный**, «- пункты» и `код` распознаются</span>
             </div>
             <div class="editor-shell rounded-xl bg-slate-800 border border-slate-700 overflow-hidden transition">
@@ -464,7 +454,7 @@
                 <button type="button" class="tb-btn" data-action="fmt" data-arg="clear" title="Убрать форматирование у выделенного">Сброс</button>
                 <button type="button" id="htmlModeBtn" class="tb-btn ml-auto" data-action="fmt" data-arg="html" title="Править HTML напрямую">HTML</button>
               </div>
-              <div id="qfAnswer" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="qfAnswerLabel" data-placeholder="Введите эталонный ответ…" class="answer-editor answer-html px-3 py-2 text-sm text-slate-100"></div>
+              <div id="qfAnswer" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="qfAnswerLabel" data-placeholder="Введите ответ…" class="answer-editor answer-html px-3 py-2 text-sm text-slate-100"></div>
               <textarea id="qfAnswerHtml" rows="9" spellcheck="false" class="hidden w-full bg-transparent px-3 py-2 text-xs font-mono text-slate-100 focus:outline-none"></textarea>
             </div>
           </div>
@@ -502,7 +492,6 @@
         </div>
       </form>
 
-      <!-- Вкладка: новый срез -->
       <form id="sliceForm" data-submit="saveSlice" class="hidden flex-col min-h-0 flex-1" autocomplete="off">
         <div class="overflow-y-auto p-4 sm:p-6 space-y-4 flex-1">
           <h2 class="text-sm font-bold text-white">Новый срез</h2>
@@ -523,7 +512,6 @@
         </div>
       </form>
 
-      <!-- Вкладка: текущий срез и его темы (содержимое строится в editor.js) -->
       <div id="managePanel" class="hidden flex-col min-h-0 flex-1"></div>
     </div>
   </div>

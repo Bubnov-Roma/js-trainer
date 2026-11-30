@@ -3,6 +3,7 @@
 
 import * as db from './core/db.js';
 import { state } from './state.js';
+import { matchesSelectedTopics } from './ui/headerFilters.js';
 
 export function getCurrentSlice() {
   let slice = db.getSlice(state.currentSliceId);
@@ -30,7 +31,7 @@ export function getFilteredIds() {
   return getSliceQuestions()
     .map((q, i) => ({ q, number: i + 1 }))
     .filter(({ q, number }) => {
-      if (state.topicFilter !== 'all' && q.category !== state.topicFilter) return false;
+      if (!matchesSelectedTopics(q)) return false;
       if (state.statusFilter === 'hard' && !db.isHard(q.id)) return false;
       if (state.statusFilter === 'unlearned' && db.isLearned(q.id)) return false;
       if (query) {

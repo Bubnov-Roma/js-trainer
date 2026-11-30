@@ -14,9 +14,27 @@ import { initSyncUi } from './ui/sync-ui.js';
 import { setupKeyboardShortcuts } from './ui/shortcuts.js';
 import { initSync } from './sync/manager.js';
 import { initPwa } from './pwa.js';
+import {
+  initHeaderFilters,
+  renderTopicControls,
+  toggleSliceDropdown,
+  toggleTopicDropdown,
+  toggleAllTopics,
+} from './ui/headerFilters.js';
 import './ui/sidebar.js';
 import './ui/player.js';
 import './ui/data-io.js';
+
+function bindHeaderActions() {
+  document.addEventListener('click', (event) => {
+    const target = event.target instanceof Element ? event.target.closest('[data-action]') : null;
+    if (!target) return;
+    const action = target.getAttribute('data-action');
+    if (action === 'toggleSliceDropdown') toggleSliceDropdown(event);
+    else if (action === 'toggleTopicDropdown') toggleTopicDropdown(event);
+    else if (action === 'toggleAllTopics') toggleAllTopics();
+  });
+}
 
 function init() {
   db.loadDb();
@@ -27,6 +45,7 @@ function init() {
   if (Number.isFinite(savedFont)) state.answerFontSize = clamp(savedFont, 13, 24);
 
   initEventDelegation();
+  bindHeaderActions();
   initEditor();
   initSyncUi();
   restoreSettings();
@@ -35,9 +54,16 @@ function init() {
 
   rebuildOrder();
   renderAll();
+  initHeaderFilters();
+  renderTopicControls();
 
   // Изменения «со стороны» (облако, импорт, другая вкладка) сразу видны на экране.
-  db.subscribe(({ origin }) => { if (origin === 'remote') afterDataChange(); });
+  db.subscribe(({ origin }) => {
+    if (origin === 'remote') {
+      afterDataChange();
+      renderTopicControls();
+    }
+  });
 
   setupKeyboardShortcuts(() => {
     const q = getCurrentQuestion();

@@ -257,7 +257,7 @@ function showError(message) {
 function saveQuestion({ another = false } = {}) {
   const { sliceId, fields } = collect();
   if (!fields.question.trim()) { showError('Введите текст вопроса.'); $('qfQuestion').focus(); return; }
-  if (!stripHtmlToPlainText(fields.answerHtml)) { showError('Введите эталонный ответ.'); $('qfAnswer').focus(); return; }
+  if (!stripHtmlToPlainText(fields.answerHtml)) { showError('Введите ответ.'); $('qfAnswer').focus(); return; }
   if (!fields.category.trim()) { showError('Укажите тему.'); $('qfTopic').focus(); return; }
 
   const positionValue = $('qfPosition').value;
